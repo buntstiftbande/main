@@ -1,4 +1,3 @@
-/* Buntstiftbande – Hero-Animationen (GSAP) */
 (function () {
   "use strict";
   const svg = document.getElementById("stage");
@@ -8,7 +7,6 @@
   const TIPS = { pofi: [771.5, 442.9], apa: [867.0, 346.9], bugi: [980.6, 369.0], mompi: [1084.7, 334.0], wurum: [1183.1, 349.4] };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Platzhalter-Links: kein Sprung nach oben
   document.querySelectorAll('.social a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
 
   if (!window.gsap) return;
@@ -31,7 +29,6 @@
     P[n].b = { x: bb.x, y: bb.y, w: bb.width, h: bb.height, r: bb.x + bb.width, bot: bb.y + bb.height, cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2 };
   });
 
-  // ---------- Hilfsfunktionen ----------
   function origin(el, x, y) {
     const g = gsap.getProperty(el);
     const keep = { x: g("x"), y: g("y"), rotation: g("rotation"), scaleX: g("scaleX"), scaleY: g("scaleY") };
@@ -41,7 +38,6 @@
   }
   const rnd = (a, b) => a + Math.random() * (b - a);
   function view() {
-    // sichtbarer Bereich der Hero-Fläche in SVG-Einheiten
     const m = svg.getScreenCTM();
     const r = hero.getBoundingClientRect();
     return {
@@ -75,7 +71,6 @@
   }
   function mouthC(n) { const bb = P[n].mouth.getBBox(); return (bb.x + bb.width / 2) + " " + (bb.y + bb.height / 2); }
 
-  // ---------- Zustand ----------
   const busy = new Set();
   let pendingBugi = false;
   function finish(names) {
@@ -99,13 +94,11 @@
     const tl = ACTS[n]();
     tl.eventCallback("onComplete", () => finish([n]));
   }
-  // Bewegung reduziert: nur freundliches Lächeln
   function gentle(n) {
     const p = P[n];
     gsap.timeline().to(p.mouth, { scale: 1.25, svgOrigin: mouthC(n), duration: 0.3 }).to(p.mouth, { scale: 1, duration: 0.3, delay: 0.8 });
   }
 
-  // ---------- POFI: Rakete ----------
   function actPofi() {
     const n = "pofi", p = P[n], b = p.b, v = view();
     const up = b.bot - v.top + 80;
@@ -116,7 +109,6 @@
     tl.to(p.el, { x: 2.5, duration: 0.035, repeat: 11, yoyo: true, ease: "none" });
     tl.set(p.el, { x: 0 });
     tl.to(p.el, { scaleY: 0.8, scaleX: 1.12, duration: 0.2, ease: "power2.out" });
-    // Rauch
     const smoke = document.getElementById("smoke");
     const sc = smoke.querySelectorAll("circle");
     tl.set(smoke, { opacity: 1 }, ">");
@@ -124,7 +116,6 @@
     tl.to(sc, { scale: 1.6, opacity: 0, x: i => [-45, 45, 0][i], y: i => [-5, -5, 12][i], duration: 0.7, ease: "power2.out", stagger: 0.03 }, "<");
     tl.to(p.el, { y: -up, scaleY: 1.2, scaleX: 0.88, duration: 0.5, ease: "power3.in" }, "<");
     tl.set(smoke, { opacity: 0 }, ">+0.3");
-    // von links reinhüpfen
     tl.set(p.el, { x: leftStart, y: 0, scaleX: 1, scaleY: 1, rotation: 0 });
     tl.set(p.eyes, { x: 3, y: 0 });
     const hops = [[150, 0.46], [85, 0.38], [35, 0.3]];
@@ -145,13 +136,11 @@
     return tl;
   }
 
-  // ---------- APA: Welle ----------
   function wavePath(points) { return "M" + points.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L"); }
   function actApa() {
     const n = "apa", p = P[n], b = p.b, v = view();
     const tip = TIPS.apa;
     const l1 = document.getElementById("apaLine1"), l2 = document.getElementById("apaLine2");
-    // Linie 1: von der Mine nach oben aus dem Bild
     const topY = v.top - b.h - 80;
     const pts = [];
     for (let y = tip[1]; y >= topY; y -= 5) {
@@ -161,7 +150,6 @@
     }
     l1.setAttribute("d", wavePath(pts));
     const len1 = l1.getTotalLength();
-    // Linie 2: von oben zurück auf den Platz
     const startX = b.cx + 70, startY = v.top - b.h - 60, endX = b.cx, endY = b.bot;
     const pts2 = [];
     for (let i = 0; i <= 120; i++) {
@@ -205,7 +193,6 @@
     });
     tl.add(squash(n, 0.15));
     tl.to(p.mouth, { scale: 1.2, svgOrigin: mouthC(n), duration: 0.25 }, "<");
-    // Linien ausradieren
     tl.to(l1, { strokeDashoffset: -len1, duration: 0.7, ease: "power1.inOut" }, ">+0.2");
     tl.to(l2, { strokeDashoffset: len2, duration: 0.7, ease: "power1.inOut" }, "<");
     tl.set([l1, l2], { opacity: 0 });
@@ -213,11 +200,9 @@
     return tl;
   }
 
-  // ---------- BUGI: Lachwelle ----------
   function actBugi() {
     const tl = gsap.timeline();
     const { pofi, apa, bugi, mompi, wurum } = P;
-    // Winkel, damit Apa und Mompi auf Pofi und Wurum liegen bleiben
     const aApa = 90 - Math.atan2(pofi.b.w, apa.b.x - pofi.b.x) * 180 / Math.PI;
     const aMom = 90 - Math.atan2(wurum.b.w, wurum.b.r - mompi.b.r) * 180 / Math.PI;
     origin(pofi.el, pofi.b.x, pofi.b.bot);
@@ -225,11 +210,9 @@
     origin(mompi.el, mompi.b.r, mompi.b.bot);
     origin(wurum.el, wurum.b.r, wurum.b.bot);
     origin(bugi.el, bugi.b.cx, bugi.b.bot);
-    // 1. Kichern
     laughOn("bugi", tl, 0);
     tl.to(bugi.el, { rotation: 3, duration: 0.06, repeat: 9, yoyo: true, ease: "sine.inOut" }, 0);
     tl.set(bugi.el, { rotation: 0 });
-    // 2. Lachwelle
     tl.addLabel("wave");
     ["pofi", "apa", "mompi", "wurum"].forEach(n => tl.to(P[n].eye, { scale: 1.35, transformOrigin: "50% 50%", duration: 0.12 }, "wave"));
     tl.to(apa.el, { rotation: -aApa, duration: 0.75, ease: "bounce.out" }, "wave");
@@ -239,12 +222,10 @@
     laughOff("bugi", tl, "wave+=0.5");
     tl.set(bugi.omouth, { opacity: 1 }, "wave+=0.5");
     tl.set(bugi.mouth, { opacity: 0 }, "wave+=0.5");
-    // 3. Stille: Bugi schaut sich um
     tl.addLabel("look", "wave+=0.9");
     tl.to(bugi.eyes, { x: -4, duration: 0.18 }, "look");
     tl.to(bugi.eyes, { x: 4, duration: 0.25 }, "look+=0.45");
     tl.to(bugi.eyes, { x: 0, duration: 0.18 }, "look+=0.95");
-    // 4. Alle lachen
     tl.addLabel("laugh", "look+=1.2");
     tl.set(bugi.omouth, { opacity: 0 }, "laugh");
     NAMES.forEach(n => laughOn(n, tl, "laugh"));
@@ -253,7 +234,6 @@
       tl.to(P[n].el, { rotation: "+=2.5", duration: 0.07, repeat: 11, yoyo: true, ease: "sine.inOut" }, "laugh");
     });
     tl.to(bugi.el, { rotation: 3, duration: 0.07, repeat: 11, yoyo: true, ease: "sine.inOut" }, "laugh");
-    // 5. Aufstehen
     tl.addLabel("up", "laugh+=1.0");
     tl.to(apa.el, { rotation: 0, duration: 0.55, ease: "back.out(2.2)" }, "up");
     tl.to(mompi.el, { rotation: 0, duration: 0.55, ease: "back.out(2.2)" }, "up");
@@ -265,31 +245,26 @@
     return tl;
   }
 
-  // ---------- MOMPI: Einschlafen und Blatt ----------
   function actMompi() {
     const n = "mompi", p = P[n], b = p.b, v = view();
     const up = b.bot - v.top + 80;
     const zz = document.querySelectorAll("#fx-front .zz");
     const tl = gsap.timeline();
-    // Gähnen
     tl.set(p.mouth, { opacity: 0 });
     tl.fromTo(p.laugh, { opacity: 1, scaleX: 0.5, scaleY: 0.3, svgOrigin: mouthC(n) }, { scaleX: 0.75, scaleY: 1.5, duration: 0.45, ease: "sine.out" });
     tl.to(p.eye, { scaleY: 0.12, transformOrigin: "50% 50%", duration: 0.35 }, "<");
     tl.to(p.laugh, { scaleX: 0.4, scaleY: 0.2, duration: 0.3, delay: 0.3 });
     tl.set(p.laugh, { opacity: 0 });
     tl.set(p.mouth, { opacity: 1 });
-    // z z z
     zz.forEach((z, i) => {
       tl.fromTo(z, { attr: { x: b.r + 5 + i * 22, y: b.y + 40 - i * 10 }, opacity: 0, y: 0 },
         { opacity: 1, y: -50 - i * 15, duration: 0.6, ease: "sine.out" }, "-=0.35");
     });
-    // Schweben
     tl.addLabel("float", "+=0.1");
     tl.add(() => origin(p.el, b.cx, b.cy), "float");
     tl.to(zz, { opacity: 0, y: "-=40", duration: 0.5 }, "float");
     tl.to(p.el, { y: -up, duration: 2.6, ease: "sine.in" }, "float");
     tl.to(p.el, { x: 16, rotation: 4, duration: 0.65, yoyo: true, repeat: 3, ease: "sine.inOut" }, "float");
-    // Blatt fällt zurück
     tl.set(p.el, { x: 0, rotation: 0, y: -up });
     tl.add(() => origin(p.el, b.cx, b.y), ">");
     tl.addLabel("leaf", "+=0.4");
@@ -298,7 +273,6 @@
     let t = 0;
     sway.forEach(([x, r, d]) => { tl.to(p.el, { x, rotation: r, duration: d, ease: "sine.inOut" }, "leaf+=" + t); t += d; });
     tl.add(squash(n, 0.1), "leaf+=2.9");
-    // Aufwachen
     tl.to(p.eye, { scaleY: 1, scale: 1.35, duration: 0.08 }, "leaf+=3.0");
     tl.add(() => bottomOrigin(n), "leaf+=3.0");
     tl.to(p.el, { y: -22, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, "leaf+=3.05");
@@ -306,7 +280,6 @@
     return tl;
   }
 
-  // ---------- WURUM: Was ist hinter dem Rand? ----------
   function actWurum() {
     const n = "wurum", p = P[n], b = p.b, v = view();
     const rightDist = v.right - b.x + 80;
@@ -324,18 +297,15 @@
     tl.to(p.el, { y: -150, duration: 0.32, ease: "power2.out" }, "jump");
     tl.to(p.el, { y: 80, duration: 0.38, ease: "power2.in" }, "jump+=0.32");
     tl.to(p.el, { rotation: 35, duration: 0.7, ease: "none" }, "jump");
-    // kopfüber von oben
     tl.add(() => origin(p.el, b.cx, b.cy));
     tl.set(p.el, { x: 0, rotation: 180, y: hangY - b.h - 60 });
     tl.set(p.eyes, { x: 0 });
     tl.to(p.el, { y: hangY, duration: 0.65, ease: "back.out(1.8)" }, "+=0.35");
-    // kurz hängen, staunen
     tl.to(p.eyes, { x: -3, duration: 0.2 }, "+=0.15");
     tl.to(p.eyes, { x: 3, duration: 0.3 }, "+=0.35");
     tl.to(p.eyes, { x: 0, duration: 0.2 }, "+=0.3");
     tl.to(p.eye, { scale: 1.45, transformOrigin: "50% 50%", duration: 0.12 }, "+=0.1");
     tl.to({}, { duration: 0.45 });
-    // Fallen mit anderthalb Drehungen
     tl.addLabel("fall");
     tl.to(p.el, { y: 0, duration: 0.8, ease: "power2.in" }, "fall");
     tl.to(p.el, { rotation: -360, duration: 0.8, ease: "power1.in" }, "fall");
@@ -348,7 +318,6 @@
 
   const ACTS = { pofi: actPofi, apa: actApa, mompi: actMompi, wurum: actWurum };
 
-  // ---------- Idle ----------
   function startIdle() {
     NAMES.forEach((n, i) => {
       const p = P[n];
@@ -379,7 +348,6 @@
     })();
   }
 
-  // ---------- Auslöser (unsichtbare Flächen) ----------
   const hits = document.getElementById("hits");
   const NS = "http://www.w3.org/2000/svg";
   NAMES.forEach(n => {
@@ -403,7 +371,6 @@
     hits.appendChild(r);
   });
 
-  // ---------- Intro ----------
   function intro() {
     if (reduce) { startIdle(); return; }
     const tl = gsap.timeline({ onComplete: startIdle });
